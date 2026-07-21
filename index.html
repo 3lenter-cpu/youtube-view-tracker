@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유튜브 조회수 트래커</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --up: #16a34a;
+    --down: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181d;
+      --card: #1f2229;
+      --text: #e8e9ec;
+      --muted: #9aa0aa;
+      --border: #2e323b;
+      --accent: #5b8dfc;
+      --up: #4ade80;
+      --down: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Pretendard, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 20px; margin: 24px 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .muted { color: var(--muted); }
+  .video-title { display: flex; flex-direction: column; }
+  .video-title small { color: var(--muted); font-weight: 400; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .status { font-size: 12px; color: var(--muted); }
+  button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  details { margin-top: 6px; }
+  details summary { cursor: pointer; font-size: 12px; color: var(--accent); }
+  details table { margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>유튜브 조회수 트래커</h1>
+<div class="sub">GitHub Actions가 주기적으로 조회수를 수집해 이 저장소에 기록합니다. 자정(한국시간) 기준으로 전날 대비 증가량을 계산해요.</div>
+
+<div class="card">
+  <div class="toolbar">
+    <button id="refreshBtn">새로고침</button>
+    <span class="status" id="statusText"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>영상</th>
+        <th style="text-align:right">현재 조회수</th>
+        <th style="text-align:right">어제 대비</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="muted" id="emptyMsg" style="font-size:13px; margin-top:8px; display:none;">
+    아직 기록된 데이터가 없습니다. videos.json에 영상을 추가하고 Actions 탭에서 워크플로를 한 번 실행해 보세요.
+  </div>
+</div>
+
+<script>
+function fmt(n) {
+  if (n === null || n === undefined) return '-';
+  return Number(n).toLocaleString('ko-KR');
+}
+
+function kstTodayStr() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  return kst.toISOString().slice(0, 10);
+}
+
+function prevDateKey(snapshots, today) {
+  const dates = Object.keys(snapshots).filter(d => d < today).sort();
+  return dates.length ? dates[dates.length - 1] : null;
+}
+
+async function load() {
+  $status('불러오는 중...');
+  try {
+    const [historyRes, updatedRes] = await Promise.all([
+      fetch('./data/history.json', { cache: 'no-store' }),
+      fetch('./data/lastUpdated.json', { cache: 'no-store' }).catch(() => null),
+    ]);
+
+    if (!historyRes.ok) {
+      $status('아직 수집된 데이터가 없습니다 (첫 워크플로 실행 대기 중)');
+      document.getElementById('emptyMsg').style.display = 'block';
+      return;
+    }
+
+    const history = await historyRes.json();
+    let updatedAt = null;
+    if (updatedRes && updatedRes.ok) {
+      const u = await updatedRes.json();
+      updatedAt = u.updatedAt;
+    }
+
+    render(history);
+    $status(updatedAt ? `마지막 수집: ${new Date(updatedAt).toLocaleString('ko-KR')}` : '');
+  } catch (e) {
+    $status(`오류: ${e.message}`);
+  }
+}
+
+function $status(text) {
+  document.getElementById('statusText').textContent = text;
+}
+
+function render(history) {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  const ids = Object.keys(history);
+  document.getElementById('emptyMsg').style.display = ids.length === 0 ? 'block' : 'none';
+
+  const today = kstTodayStr();
+
+  for (const id of ids) {
+    const v = history[id];
+    const snaps = v.snapshots || {};
+    const dates = Object.keys(snaps).sort();
+    const current = snaps[today] ?? (dates.length ? snaps[dates[dates.length - 1]] : null);
+
+    const prevKey = prevDateKey(snaps, today);
+    const prevCount = prevKey !== null ? snaps[prevKey] : null;
+
+    let vsYesterday = '-', vsClass = '';
+
+    if (current !== null && prevCount !== null) {
+      const diff = current - prevCount;
+      vsYesterday = (diff >= 0 ? '+' : '') + fmt(diff);
+      vsClass = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+    }
+
+    const rowHtml = `
+      <tr>
+        <td>
+          <div class="video-title">
+            <a href="https://youtu.be/${id}" target="_blank" style="color:inherit; text-decoration:none;">${v.title || id}</a>
+            <small>${v.label ? v.label + ' · ' : ''}${id}</small>
+          </div>
+        </td>
+        <td class="num">${fmt(current)}</td>
+        <td class="num ${vsClass}">${vsYesterday}</td>
+      </tr>
+      <tr>
+        <td colspan="3" style="border-bottom: 1px solid var(--border); padding-top:0;">
+          <details>
+            <summary>일자별 기록 보기</summary>
+            <table>
+              <thead><tr><th>날짜</th><th style="text-align:right">조회수</th><th style="text-align:right">전일 대비</th></tr></thead>
+              <tbody>
+                ${dates.map((d, i) => {
+                  const val = snaps[d];
+                  const prevVal = i > 0 ? snaps[dates[i - 1]] : null;
+                  let diffStr = '-', cls = '';
+                  if (prevVal !== null) {
+                    const diff = val - prevVal;
+                    diffStr = (diff >= 0 ? '+' : '') + fmt(diff);
+                    cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+                  }
+                  return `<tr><td>${d}</td><td class="num">${fmt(val)}</td><td class="num ${cls}">${diffStr}</td></tr>`;
+                }).reverse().join('')}
+              </tbody>
+            </table>
+          </details>
+        </td>
+      </tr>
+    `;
+    tbody.insertAdjacentHTML('beforeend', rowHtml);
+  }
+}
+
+document.getElementById('refreshBtn').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
