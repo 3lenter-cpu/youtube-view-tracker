@@ -5,80 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>유튜브 조회수 트래커</title>
 <style>
-  :root {
-    --bg: #f5f6f8;
-    --card: #ffffff;
-    --text: #1a1a1a;
-    --muted: #6b7280;
-    --border: #e5e7eb;
-    --accent: #2563eb;
-    --up: #16a34a;
-    --down: #dc2626;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16181d;
-      --card: #1f2229;
-      --text: #e8e9ec;
-      --muted: #9aa0aa;
-      --border: #2e323b;
-      --accent: #5b8dfc;
-      --up: #4ade80;
-      --down: #f87171;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, "Segoe UI", Pretendard, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 24px;
-    max-width: 760px;
-    margin: 0 auto;
-  }
-  h1 { font-size: 20px; margin: 24px 0 4px; }
-  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 16px;
-  }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .up { color: var(--up); }
-  .down { color: var(--down); }
-  .muted { color: var(--muted); }
-  .video-title { display: flex; flex-direction: column; }
-  .video-title small { color: var(--muted); font-weight: 400; }
-  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  :root {                                                             --bg: #f5f6f8;
+    --card: #ffffff;                                                  --text: #1a1a1a;
+    --muted: #6b7280;                                                 --border: #e5e7eb;
+    --accent: #2563eb;                                                --up: #16a34a;
+    --down: #dc2626;                                                }
+  @media (prefers-color-scheme: dark) {                               :root {
+      --bg: #16181d;                                                    --card: #1f2229;
+      --text: #e8e9ec;                                                  --muted: #9aa0aa
+      --border: #2e323b;                                                --accent: #5b8df
+      --up: #4ade80;                                                    --down: #f87171;
+    }                                                               }
+  * { box-sizing: border-box; }                                     body {
+    margin: 0;                                                        font-family: -applard, Roboto,sans-serif;                                                           background: var(--
+    color: var(--text);                                               padding: 24px;
+    max-width: 760px;                                                 margin: 0 auto;
+  }                                                                 h1 { font-size: 20px
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px  .card {
+    background: var(--card);                                          border: 1px solid
+    border-radius: 12px;                                              padding: 18px;
+    margin-bottom: 16px;                                            }
+  table { width: 100%; border-collapse: collapse; font-size: 13px;  th, td { text-align:er-bottom: 1px solidvar(--border); }                                                    th { color: var(--musize: 12px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums;   .up { color: var(--u
+  .down { color: var(--down); }                                     .muted { color: var(
+  .video-title { display: flex; flex-direction: column; }           .video-title small {ight: 400; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-
   .status { font-size: 12px; color: var(--muted); }
   button {
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 8px
     border: 1px solid var(--border);
-    background: transparent;
+    background: transp
     color: var(--text);
     font-size: 13px;
     cursor: pointer;
   }
   details { margin-top: 6px; }
-  details summary { cursor: pointer; font-size: 12px; color: var(--accent); }
-  details table { margin-top: 6px; }
+  details summary { cux; color:var(--accent); }
+  details table { marg
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  input[type=text], in
+    flex: 1;
+    min-width: 140px;
+    padding: 9px 10px;
+    border-radius: 8px
+    border: 1px solid var(--border);
+    background: var(--
+    color: var(--text);
+    font-size: 13px;
+  }
+  button.primary { bacr-color: var(--accent); color: #fff; }
+  .hint { font-size: 1gin-top: 4px; }
+  .video-list-item { display: flex; align-items: center; justify-content:
+space-between; paddingolid var(--border);font-size: 13px; }
+  .video-list-item:las; }
+  .del-btn { background: transparent; border: none; color: var(--down);
+font-size: 16px; curso }
+  .err { color: var(--down); font-size: 12px; margin-top: 4px; }
 </style>
 </head>
 <body>
 
-<h1>유튜브 조회수 트래커</h1>
-<div class="sub">GitHub Actions가 주기적으로 조회수를 수집해 이 저장소에 기록합니다. 자정(한국시간) 기준으로 전날 대비 증가량을 계산해요.</div>
+<h1>유튜브 조회수 트래
+<div class="sub">GitHub Actions가 주기적으로 조회수를 수집해 이 저장소에
+기록합니다. 자정(한국  을 계산해요.</div>
+
+<div class="card">
+  <h2 style="font-size:14px; margin:0 0 12px; color:var(--muted);">저장소
+연결</h2>
+  <div class="row">
+    <input type="text""GitHub 아이디 (예:abc123)">
+    <input type="text"저장소 이름 (예:youtube-view-tracker)">
+  </div>
+  <div class="row">
+    <input type="passwder="Personal AccessToken (fine-grained, Contents 읽기/쓰기 권한)">
+    <button id="saveCo
+  </div>
+  <div class="hint">
+    토큰은 이 브라우저의 localStorage에만 저장되며 GitHub API 호출 외에는
+어디로도 전송되지 않습
+    GitHub → 프로필 → Settings → Developer settings → Personal access
+tokens → Fine-grained
+    이 저장소 하나만 선택하고 Contents 권한을 "Read and write"로 설정해
+발급하세요.
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="font-size:14px; margin:0 0 12px; color:var(--muted);">영상
+관리</h2>
+  <div class="row">
+    <input type="text" 상 URL 또는 ID (예:https://youtu.be/xxxxxxxxxxx)">
+    <input type="text""별칭(선택)"style="max-width: 140px;">
+    <button id="addBtnn>
+  </div>
+  <div class="err" id=
+  <div id="videoListBox" style="margin-top:10px;"></div>
+</div>
 
 <div class="card">
   <div class="toolbar">
-    <button id="refreshBtn">새로고침</button>
+    <button id="refres
     <span class="status" id="statusText"></span>
   </div>
 
@@ -86,120 +113,272 @@
     <thead>
       <tr>
         <th>영상</th>
-        <th style="text-align:right">현재 조회수</th>
+        <th style="texh>
         <th style="text-align:right">어제 대비</th>
       </tr>
     </thead>
-    <tbody id="tbody"></tbody>
+    <tbody id="tbody">
   </table>
-  <div class="muted" id="emptyMsg" style="font-size:13px; margin-top:8px; display:none;">
-    아직 기록된 데이터가 없습니다. videos.json에 영상을 추가하고 Actions 탭에서 워크플로를 한 번 실행해 보세요.
+  <div class="muted" i:13px; margin-top:8px;display:none;">
+    아직 기록된 데이터상을 추가하고 Actions탭에서 워크플로를 한 번 실행해 보세요.
   </div>
 </div>
 
 <script>
+const conn = {
+  getOwner: () => localStorage.getItem('ytt_owner') || '',
+  getRepo: () => local| '',
+  getToken: () => localStorage.getItem('ytt_token') || '',
+  set: (owner, repo, t
+    localStorage.setItem('ytt_owner', owner);
+    localStorage.setIt
+    localStorage.setItem('ytt_token', token);
+  },
+};
+
+function extractVideoId(input) {
+  input = input.trim()
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+  try {
+    const u = new URL(input);
+    if (u.hostname.incu.pathname.slice(1).split('/')[0];
+    if (u.pathname.stau.pathname.split('/')[2];
+    if (u.searchParamsams.get('v');
+    const parts = u.pathname.split('/');
+    return parts[parts
+  } catch (e) {
+    return null;
+  }
+}
+
+function b64EncodeUnic
+  return btoa(unescape(encodeURIComponent(str)));
+}
+function b64DecodeUnicode(str) {
+  return decodeURIComp
+}
+
+function ghHeaders() {
+  return {
+    Authorization: `Bearer ${conn.getToken()}`,
+    Accept: 'applicati
+  };
+}
+
+function ghApiUrl() {
+  return `https://api.github.com/repos/${conn.getOwner()}/${conn.getRepo()
+}/contents/videos.json
+}
+
+async function fetchVideosFile() {
+  const res = await feHeaders(), cache:'no-store' });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(bo  (${res.status})`);
+  }
+  const data = await r
+  const videos = JSON.parse(b64DecodeUnicode(data.content));
+  return { videos, sha
+}
+
+async function saveVideosFile(videos, sha, message) {
+  const res = await fe
+    method: 'PUT',
+    headers: { ...ghHelication/json' },
+    body: JSON.stringify({
+      message,
+      content: b64EncodeUnicode(JSON.stringify(videos, null, 2) + '\n'),
+      sha,
+    }),
+  });
+  if (!res.ok) {
+    const body = await;
+    throw new Error(body.message || `GitHub API 오류 (${res.status})`);
+  }
+}
+
+async function renderVideoList() {
+  const box = document');
+  if (!conn.getOwner() || !conn.getRepo() || !conn.getToken()) {
+    box.innerHTML = '<정보를 먼저 입력하고저장하세요.</div>';
+    return;
+  }
+  box.innerHTML = '<di</div>';
+  try {
+    const { videos } =
+    if (videos.length === 0) {
+      box.innerHTML = 영상이없습니다.</div>';
+      return;
+    }
+    box.innerHTML = ''
+    for (const v of videos) {
+      const div = docu
+      div.className = 'video-list-item';
+      div.innerHTML =
+        <span>${v.label ? v.label + ' · ' : ''}<span
+class="muted">${v.id}<
+        <button class="del-btn" title="삭제">×</button>
+      `;
+      div.querySelector('.del-btn').addEventListener('click', () =>
+removeVideo(v.id));
+      box.appendChild(div);
+    }
+  } catch (e) {
+    box.innerHTML = `</div>`;
+  }
+}
+
+async function addVide
+  const url = document.getElementById('urlInput').value;
+  const label = docume').value.trim();
+  const errBox = document.getElementById('addErr');
+  errBox.textContent =
+
+  const id = extractVi
+  if (!id) {
+    errBox.textContent 수 없습니다.';
+    return;
+  }
+  if (!conn.getOwner() || !conn.getRepo() || !conn.getToken()) {
+    errBox.textContent 력하고 저장하세요.';
+    return;
+  }
+
+  try {
+    const { videos, sha } = await fetchVideosFile();
+    if (videos.some(v
+      errBox.textContent = '이미 추가된 영상입니다.';
+      return;
+    }
+    videos.push({ id,
+    await saveVideosFile(videos, sha, `Add video ${id}`);
+    document.getElemen
+    document.getElementById('labelInput').value = '';
+    renderVideoList();
+  } catch (e) {
+    errBox.textContent
+  }
+}
+
+async function removeV
+  const errBox = document.getElementById('addErr');
+  try {
+    const { videos, sha } = await fetchVideosFile();
+    const next = video
+    await saveVideosFile(next, sha, `Remove video ${id}`);
+    renderVideoList();
+  } catch (e) {
+    errBox.textContent
+  }
+}
+
 function fmt(n) {
   if (n === null || n === undefined) return '-';
-  return Number(n).toLocaleString('ko-KR');
+  return Number(n).toL
 }
 
 function kstTodayStr() {
-  const now = new Date();
+  const now = new Date
   const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  return kst.toISOString().slice(0, 10);
+  return kst.toISOStri
 }
 
 function prevDateKey(snapshots, today) {
-  const dates = Object.keys(snapshots).filter(d => d < today).sort();
+  const dates = Objectd < today).sort();
   return dates.length ? dates[dates.length - 1] : null;
 }
 
-async function load() {
+async function load()
   $status('불러오는 중...');
   try {
     const [historyRes, updatedRes] = await Promise.all([
-      fetch('./data/history.json', { cache: 'no-store' }),
-      fetch('./data/lastUpdated.json', { cache: 'no-store' }).catch(() => null),
+      fetch('./data/hire' }),
+      fetch('./data/lastUpdated.json', { cache: 'no-store' }).catch(() =>
+null),
     ]);
 
     if (!historyRes.ok) {
-      $status('아직 수집된 데이터가 없습니다 (첫 워크플로 실행 대기 중)');
+      $status('아직 수크플로 실행 대기 중)');
       document.getElementById('emptyMsg').style.display = 'block';
       return;
     }
 
     const history = await historyRes.json();
-    let updatedAt = null;
+    let updatedAt = nu
     if (updatedRes && updatedRes.ok) {
-      const u = await updatedRes.json();
+      const u = await
       updatedAt = u.updatedAt;
     }
 
     render(history);
-    $status(updatedAt ? `마지막 수집: ${new Date(updatedAt).toLocaleString('ko-KR')}` : '');
+    $status(updatedAt ? `마지막 수집: ${new
+Date(updatedAt).toLoca
   } catch (e) {
-    $status(`오류: ${e.message}`);
+    $status(`오류: ${e
   }
 }
 
-function $status(text) {
+function $status(text)
   document.getElementById('statusText').textContent = text;
 }
 
-function render(history) {
+function render(histor
   const tbody = document.getElementById('tbody');
-  tbody.innerHTML = '';
+  tbody.innerHTML = ''
   const ids = Object.keys(history);
-  document.getElementById('emptyMsg').style.display = ids.length === 0 ? 'block' : 'none';
+  document.getElementB = ids.length === 0 ?'block' : 'none';
 
   const today = kstTodayStr();
 
   for (const id of ids) {
-    const v = history[id];
+    const v = history[
     const snaps = v.snapshots || {};
-    const dates = Object.keys(snaps).sort();
-    const current = snaps[today] ?? (dates.length ? snaps[dates[dates.length - 1]] : null);
+    const dates = Obje
+    const current = snaps[today] ?? (dates.length ?
+snaps[dates[dates.leng
 
-    const prevKey = prevDateKey(snaps, today);
+    const prevKey = pr
     const prevCount = prevKey !== null ? snaps[prevKey] : null;
 
     let vsYesterday = '-', vsClass = '';
 
     if (current !== null && prevCount !== null) {
-      const diff = current - prevCount;
+      const diff = cur
       vsYesterday = (diff >= 0 ? '+' : '') + fmt(diff);
-      vsClass = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+      vsClass = diff >' : '');
     }
 
     const rowHtml = `
       <tr>
         <td>
-          <div class="video-title">
-            <a href="https://youtu.be/${id}" target="_blank" style="color:inherit; text-decoration:none;">${v.title || id}</a>
+          <div class="
+            <a href="https://youtu.be/${id}" target="_blank"
+style="color:inherit; tle || id}</a>
             <small>${v.label ? v.label + ' · ' : ''}${id}</small>
           </div>
         </td>
-        <td class="num">${fmt(current)}</td>
+        <td class="num
         <td class="num ${vsClass}">${vsYesterday}</td>
       </tr>
       <tr>
-        <td colspan="3" style="border-bottom: 1px solid var(--border); padding-top:0;">
+        <td colspan="3olid var(--border);padding-top:0;">
           <details>
             <summary>일자별 기록 보기</summary>
             <table>
-              <thead><tr><th>날짜</th><th style="text-align:right">조회수</th><th style="text-align:right">전일 대비</th></tr></thead>
+              <thead><tr><th>날짜</th><th
+style="text-align:righ-align:right">전일대비</th></tr></thead>
               <tbody>
                 ${dates.map((d, i) => {
-                  const val = snaps[d];
+                  cons
                   const prevVal = i > 0 ? snaps[dates[i - 1]] : null;
-                  let diffStr = '-', cls = '';
+                  let
                   if (prevVal !== null) {
-                    const diff = val - prevVal;
+                    co
                     diffStr = (diff >= 0 ? '+' : '') + fmt(diff);
-                    cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+                    cl 0 ? 'down' : '');
                   }
-                  return `<tr><td>${d}</td><td class="num">${fmt(val)}</td><td class="num ${cls}">${diffStr}</td></tr>`;
-                }).reverse().join('')}
+                  retuclass="num">${fmt(val)}</td><td class="num ${cls}">${diffStr}</td></tr>`;
+                }).rev
               </tbody>
             </table>
           </details>
@@ -211,7 +390,24 @@ function render(history) {
 }
 
 document.getElementById('refreshBtn').addEventListener('click', load);
+document.getElementByI'click', addVideo);
+document.getElementById('urlInput').addEventListener('keydown', (e) => {
+if (e.key === 'Enter')
+document.getElementById('saveConnBtn').addEventListener('click', () => {
+  conn.set(
+    document.getElementById('ownerInput').value.trim(),
+    document.getElemen(),
+    document.getElementById('tokenInput').value.trim()
+  );
+  renderVideoList();
+});
+
+document.getElementByIgetOwner();
+document.getElementById('repoInput').value = conn.getRepo();
+document.getElementByIgetToken();
+
 load();
+renderVideoList();
 </script>
 </body>
 </html>
